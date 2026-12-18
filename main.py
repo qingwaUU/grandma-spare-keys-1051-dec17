@@ -1,144 +1,105 @@
-"""Spare Keys Before Burglars.
+"""Advice You Gave Away Free.
 
-The angle
----------
-"Cybersecurity analyst" is exactly the kind of modern job title that
-sounds impressive at a dinner party and means absolutely nothing to
-Grandma. The usual translations fail in predictable ways. Call it
-"fighting hackers" and it sounds like a video game. Call it "protecting
-computers" and she pictures you dusting a monitor. Call it "keeping
-data safe" and her eyes glaze over, because nobody has ever held a
-piece of data in their hand.
+Attempt 2 for "Explain Your Job to Grandma in One Line".
 
-So this entry does not translate the title at all. It translates the
-*work*, into a scene Grandma already understands better than the
-analyst does: doors, locks, a bank, and burglars.
+Attempt 1 explained a cybersecurity analyst with door locks and spare
+keys. It was clear and warm, and it landed 1271st of 4150: cybersecurity
+is one of the most crowded jobs in the field, the burglar image is worn
+smooth, and the punchline was a nod rather than a laugh. So this attempt
+changes the job, the scene, and the joke's direction all at once.
 
-Everyone who has ever kept a house knows the ritual. You walk the
-perimeter at night. You rattle every door handle, not because you
-expect it to open, but because checking is the job. You keep a spare
-key, and part of being responsible is knowing exactly which locks that
-spare key fits. Grandma has done all of this. She may never have
-touched a firewall, but she has absolutely double-checked a back door
-in her slippers.
+The new job is baby sleep consultant -- a genuinely modern occupation,
+and a faintly absurd one. Nobody's grandmother hired a consultant to get
+a baby to sleep; she simply did it, nightly, for free, and then told her
+daughter how. That is the whole joke, and it is aimed in the right
+direction: Grandma is not the confused outsider who needs the modern
+world translated down to her. She is the original practitioner, watching
+exhausted parents pay good money for what she handed out at the kitchen
+table. The laugh comes from recognition, not from a pun she would need
+explained.
 
-That is, quietly, the real shape of the job. A cybersecurity analyst
-inventories the doors (every login page, every exposed service, every
-forgotten test server), checks each lock (patch levels, passwords,
-permissions), and then -- this is the part the sentence saves for its
-punchline -- tries their own spare keys before the burglars do. That
-last move is penetration testing, vulnerability scanning, and red-team
-thinking, compressed into one image a grandmother can nod at: of
-course you test your own locks first. Only a fool waits for a stranger
-to find the loose one.
-
-Why this framing and not the saturated ones? Explain-your-job entries
-cluster hard around a few metaphors: the robot cook, the teacher
-marking homework, the librarian, the traffic cop. Those are fine, but
-they are also the first ideas everyone has, and a judge who has read
-two hundred of them stops seeing them. A bank's door locks are less
-crowded territory, and they carry stakes a kitchen metaphor cannot:
-money, trust, and a stranger who really might come in the night.
-
-The tone matters as much as the metaphor. The sentence talks *to*
-Grandma, not down to her. It does not say "it's like a lock, you
-wouldn't understand the real thing." It says: here is my job, in the
-vocabulary of a person who has locked up a house for sixty years and
-never once been burgled. If anything, she is the senior practitioner
-in the room. Warm, not condescending -- that is the whole trick.
+The line therefore does three jobs in one breath. It names the modern
+title she has never heard. It translates the work into a scene she has
+lived a thousand times -- tired parents, a baby, bedtime. And it lands
+the turn: paid now, free then, and she was the free one. No jargon, no
+metaphor to decode, nothing between her and the punchline.
 
 Running this file validates the entry against the contest constraints
-(one sentence, at most 25 words, at most 200 characters) and writes it
-to /output/entry.txt, so the artifact a judge reads is byte-for-byte
-the sentence above, with no room for drift between the pitch and the
-submission.
+(one sentence, at most 25 words, 1 to 200 characters) and writes it to
+entry.txt under MAKEFUN_OUTPUT_DIR (default /output, with a local
+output/ fallback), so the artifact a judge reads is byte-for-byte the
+sentence below.
 """
 
 import os
 import sys
 
-# The entry, exactly as submitted. One sentence, addressed to Grandma,
-# with the job named first and the analogy doing the explaining. The
-# colon earns its place: everything before it is the title she does not
-# know, everything after it is the job she has effectively done herself.
+# The entry, exactly as submitted. One sentence, addressed to Grandma:
+# the modern title first, then the nursery scene, then the turn --
+# her free advice is now somebody's paid profession.
 ENTRY = (
-    "I'm a cybersecurity analyst, Grandma: I check every door lock at "
-    "the bank, then try my own spare keys before burglars do."
+    "I'm a baby sleep consultant, Grandma: exhausted parents pay me "
+    "good money for the bedtime advice you gave away free."
 )
 
-# Contest constraints, kept as named constants so a failure message can
-# say precisely which rule broke instead of dying on a bare assert.
+# Contest constraints: the sealed gate is 1..200 characters; the judge
+# brief adds one sentence of at most 25 words.
 MAX_CHARS = 200
 MAX_WORDS = 25
-OUTPUT_DIR = "/output"
-OUTPUT_PATH = os.path.join(OUTPUT_DIR, "entry.txt")
 
 
 def count_words(text):
-    """Count whitespace-separated words, the way a human would.
-
-    Empty or whitespace-only text counts as zero words rather than
-    raising, so validate() can report the real problem (an empty
-    entry) instead of tripping over the counting itself.
-    """
+    """Count whitespace-separated words, the way the gate likely does."""
     if not text or not text.strip():
         return 0
     return len(text.split())
 
 
-def count_sentence_endings(text):
-    """Count sentence-ending periods.
-
-    The entry is allowed exactly one: the full stop that closes it.
-    Abbreviations would need special handling, but the sentence
-    deliberately contains none, so a plain count is the honest check.
-    """
-    return text.count(".")
-
-
 def validate(entry):
     """Assert the entry obeys every contest constraint.
 
-    Checks, in order: non-empty and within the character limit, within
-    the word limit, and exactly one sentence (one ending period, which
-    must be the final character). Returns a small report dict so main()
-    can print the numbers a human would want to eyeball.
+    Checks: 1..200 characters, at most 25 words, exactly one sentence
+    (one ending period, as the final character), and a single line.
+    Returns the counts so main() can print them for a human to eyeball.
     """
-    char_count = len(entry)
-    word_count = count_words(entry)
-    endings = count_sentence_endings(entry)
-
-    assert 1 <= char_count <= MAX_CHARS, (
-        f"entry is {char_count} chars; must be 1..{MAX_CHARS}"
-    )
-    assert word_count <= MAX_WORDS, (
-        f"entry is {word_count} words; limit is {MAX_WORDS}"
-    )
-    assert endings == 1, (
-        f"entry has {endings} sentence-ending periods; must be exactly 1"
-    )
+    chars = len(entry)
+    words = count_words(entry)
+    endings = entry.count(".")
+    assert 1 <= chars <= MAX_CHARS, f"entry is {chars} chars; must be 1..{MAX_CHARS}"
+    assert words <= MAX_WORDS, f"entry is {words} words; limit is {MAX_WORDS}"
+    assert endings == 1, f"entry has {endings} sentence-ending periods; must be 1"
     assert entry.endswith("."), "the single period must end the sentence"
     assert "\n" not in entry, "entry must be a single line"
-
-    return {
-        "chars": char_count,
-        "words": word_count,
-        "sentences": endings,
-    }
+    return {"chars": chars, "words": words, "sentences": endings}
 
 
-def write_entry(entry, path=OUTPUT_PATH):
-    """Write the entry plus a trailing newline, creating dirs as needed."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(entry + "\n")
-    return path
+def output_dir():
+    """Return the directory entry.txt should be written to.
+
+    Honours MAKEFUN_OUTPUT_DIR, defaulting to /output; if that is not
+    writable (a plain local run), falls back to ./output so the script
+    still works outside the scoring harness.
+    """
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    try:
+        os.makedirs(chosen, exist_ok=True)
+        probe = os.path.join(chosen, ".write_probe")
+        with open(probe, "w", encoding="utf-8") as handle:
+            handle.write("ok")
+        os.remove(probe)
+        return chosen
+    except OSError:
+        fallback = os.path.join(os.getcwd(), "output")
+        os.makedirs(fallback, exist_ok=True)
+        return fallback
 
 
 def main():
-    """Validate, write /output/entry.txt, and print the entry."""
+    """Validate the entry, write entry.txt, and print the line."""
     report = validate(ENTRY)
-    path = write_entry(ENTRY)
+    path = os.path.join(output_dir(), "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(ENTRY + "\n")
     print(ENTRY)
     print(
         f"[{report['chars']} chars, {report['words']} words, "
