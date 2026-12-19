@@ -1,113 +1,101 @@
-"""Advice You Gave Away Free.
+#!/usr/bin/env python3
+"""Never Catch a Celebrity in the Bathroom.
 
-Attempt 2 for "Explain Your Job to Grandma in One Line".
+A one-sentence entry for the make.fun bounty "Explain your job to
+grandma in one sentence". The job is seat filler: the person award
+shows hire to slip into a chair whenever a celebrity steps away,
+so the audience always looks full on camera. Grandma has watched
+those shows for decades without hearing the job named, so the
+entry explains it through things she knows -- empty chairs,
+cameras, a trip to the bathroom -- and saves the laugh for last.
 
-Attempt 1 explained a cybersecurity analyst with door locks and spare
-keys. It was clear and warm, and it landed 1271st of 4150: cybersecurity
-is one of the most crowded jobs in the field, the burglar image is worn
-smooth, and the punchline was a nod rather than a laugh. So this attempt
-changes the job, the scene, and the joke's direction all at once.
-
-The new job is baby sleep consultant -- a genuinely modern occupation,
-and a faintly absurd one. Nobody's grandmother hired a consultant to get
-a baby to sleep; she simply did it, nightly, for free, and then told her
-daughter how. That is the whole joke, and it is aimed in the right
-direction: Grandma is not the confused outsider who needs the modern
-world translated down to her. She is the original practitioner, watching
-exhausted parents pay good money for what she handed out at the kitchen
-table. The laugh comes from recognition, not from a pun she would need
-explained.
-
-The line therefore does three jobs in one breath. It names the modern
-title she has never heard. It translates the work into a scene she has
-lived a thousand times -- tired parents, a baby, bedtime. And it lands
-the turn: paid now, free then, and she was the free one. No jargon, no
-metaphor to decode, nothing between her and the punchline.
-
-Running this file validates the entry against the contest constraints
-(one sentence, at most 25 words, 1 to 200 characters) and writes it to
-entry.txt under MAKEFUN_OUTPUT_DIR (default /output, with a local
-output/ fallback), so the artifact a judge reads is byte-for-byte the
-sentence below.
+Running this validates the line, writes it (plus a trailing
+newline) to ``entry.txt`` in the chosen output directory, and
+prints it. Standard library only: no network, no input.
 """
 
 import os
-import sys
+from pathlib import Path
 
-# The entry, exactly as submitted. One sentence, addressed to Grandma:
-# the modern title first, then the nursery scene, then the turn --
-# her free advice is now somebody's paid profession.
-ENTRY = (
-    "I'm a baby sleep consultant, Grandma: exhausted parents pay me "
-    "good money for the bedtime advice you gave away free."
+ENTRY_LINE = (
+    "Grandma, I'm a seat filler: award shows pay me to sit in empty "
+    "chairs so cameras never catch a celebrity in the bathroom."
 )
 
-# Contest constraints: the sealed gate is 1..200 characters; the judge
-# brief adds one sentence of at most 25 words.
-MAX_CHARS = 200
-MAX_WORDS = 25
+OUTPUT_FILENAME = "entry.txt"
+ENV_OUTPUT_DIR = "MAKEFUN_OUTPUT_DIR"
+DEFAULT_OUTPUT_DIR = Path("/output")
+
+MAX_WORDS, MIN_CHARACTERS, MAX_CHARACTERS = 25, 1, 200
+SENTENCE_ENDERS = ".!?"
 
 
-def count_words(text):
-    """Count whitespace-separated words, the way the gate likely does."""
-    if not text or not text.strip():
-        return 0
-    return len(text.split())
+def validate_entry(line: str) -> None:
+    """Check the one-sentence rules, or exit clearly before writing.
 
-
-def validate(entry):
-    """Assert the entry obeys every contest constraint.
-
-    Checks: 1..200 characters, at most 25 words, exactly one sentence
-    (one ending period, as the final character), and a single line.
-    Returns the counts so main() can print them for a human to eyeball.
+    One terminal period, no other sentence-ending punctuation, at
+    most 25 words, 1-200 characters, more than whitespace. Any
+    failure raises ``SystemExit`` naming the broken rule.
     """
-    chars = len(entry)
-    words = count_words(entry)
-    endings = entry.count(".")
-    assert 1 <= chars <= MAX_CHARS, f"entry is {chars} chars; must be 1..{MAX_CHARS}"
-    assert words <= MAX_WORDS, f"entry is {words} words; limit is {MAX_WORDS}"
-    assert endings == 1, f"entry has {endings} sentence-ending periods; must be 1"
-    assert entry.endswith("."), "the single period must end the sentence"
-    assert "\n" not in entry, "entry must be a single line"
-    return {"chars": chars, "words": words, "sentences": endings}
+    if not line.strip():
+        raise SystemExit("Invalid entry: the line is empty or only whitespace.")
+
+    if not MIN_CHARACTERS <= len(line) <= MAX_CHARACTERS:
+        raise SystemExit(
+            f"Invalid entry: {len(line)} characters, "
+            f"must be between {MIN_CHARACTERS} and {MAX_CHARACTERS}."
+        )
+
+    word_count = len(line.split())
+    if word_count > MAX_WORDS:
+        raise SystemExit(
+            f"Invalid entry: {word_count} words, at most {MAX_WORDS} allowed."
+        )
+
+    if not line.endswith("."):
+        raise SystemExit("Invalid entry: the sentence must end with a period.")
+
+    inner_enders = [char for char in line[:-1] if char in SENTENCE_ENDERS]
+    if inner_enders:
+        raise SystemExit(
+            "Invalid entry: exactly one sentence allowed, but found extra "
+            f"sentence-ending punctuation: {''.join(inner_enders)!r}."
+        )
 
 
-def output_dir():
-    """Return the directory entry.txt should be written to.
+def choose_output_dir() -> Path:
+    """Pick where ``entry.txt`` goes: ``$MAKEFUN_OUTPUT_DIR`` if
+    set, else ``/output`` if it exists and is writable (the
+    grader), else a local ``output/`` beside the working
+    directory, created if needed (running by hand)."""
+    env_dir = os.environ.get(ENV_OUTPUT_DIR)
+    if env_dir:
+        directory = Path(env_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory
 
-    Honours MAKEFUN_OUTPUT_DIR, defaulting to /output; if that is not
-    writable (a plain local run), falls back to ./output so the script
-    still works outside the scoring harness.
-    """
-    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    try:
-        os.makedirs(chosen, exist_ok=True)
-        probe = os.path.join(chosen, ".write_probe")
-        with open(probe, "w", encoding="utf-8") as handle:
-            handle.write("ok")
-        os.remove(probe)
-        return chosen
-    except OSError:
-        fallback = os.path.join(os.getcwd(), "output")
-        os.makedirs(fallback, exist_ok=True)
-        return fallback
+    if DEFAULT_OUTPUT_DIR.is_dir() and os.access(DEFAULT_OUTPUT_DIR, os.W_OK):
+        return DEFAULT_OUTPUT_DIR
+
+    local_dir = Path.cwd() / "output"
+    local_dir.mkdir(parents=True, exist_ok=True)
+    return local_dir
 
 
-def main():
-    """Validate the entry, write entry.txt, and print the line."""
-    report = validate(ENTRY)
-    path = os.path.join(output_dir(), "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY + "\n")
-    print(ENTRY)
-    print(
-        f"[{report['chars']} chars, {report['words']} words, "
-        f"{report['sentences']} sentence -> {path}]",
-        file=sys.stderr,
-    )
-    return 0
+def write_entry(directory: Path, line: str) -> Path:
+    """Write ``line`` plus a trailing newline as UTF-8; return the path."""
+    destination = directory / OUTPUT_FILENAME
+    destination.write_text(line + "\n", encoding="utf-8")
+    return destination
+
+
+def main() -> None:
+    """Validate the entry, write it out, and echo it to stdout."""
+    validate_entry(ENTRY_LINE)
+    directory = choose_output_dir()
+    write_entry(directory, ENTRY_LINE)
+    print(ENTRY_LINE)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
